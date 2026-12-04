@@ -1,0 +1,17 @@
+{
+  "name": "Beer Advent Calendar",
+  "short_name": "Beer Advent",
+  "start_url": "/beer-advent/",
+  "scope": "/beer-advent/",
+  "display": "standalone",
+  "background_color": "#0f1b2d",
+  "theme_color": "#0f1b2d",
+  "icons": [
+    {
+      "src": "/beer-advent/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

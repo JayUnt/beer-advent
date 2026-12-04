@@ -1,0 +1,65 @@
+import { EVENT } from '../config';
+import { PARTICIPANTS } from '../data/participants';
+import { dateForDay } from '../lib/dates';
+
+interface Props {
+  /** Current day number (1..totalDays). */
+  currentDay: number;
+  /** Whether the event is over, so today's entry no longer needs scratching. */
+  eventOver: boolean;
+  revealed: number[];
+  onSelectToday: () => void;
+}
+
+export function HistoryList({ currentDay, eventOver, revealed, onSelectToday }: Props) {
+  return (
+    <main className="screen list-screen">
+      <h2 className="screen-title">History</h2>
+      <ol className="history">
+        {Array.from({ length: EVENT.totalDays }, (_, i) => i + 1).map((day) => {
+          const date = dateForDay(day).toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          });
+          const person = PARTICIPANTS.find((p) => p.number === day);
+          const isToday = !eventOver && day === currentDay;
+          const isFuture = day > currentDay;
+          const isPast = !isFuture && !isToday;
+          const showName = isPast || (isToday && revealed.includes(day));
+
+          let state = 'locked';
+          if (isToday) state = 'today';
+          else if (isPast) state = 'past';
+
+          const content = (
+            <>
+              <span className="h-day">{day}</span>
+              <span className="h-main">
+                <span className="h-name">
+                  {showName ? person?.name : isToday ? '???' : 'Locked'}
+                </span>
+                <span className="h-date">{date}</span>
+              </span>
+              <span className="h-end">
+                {showName ? `Beer #${day}` : isToday ? 'Scratch me' : '🔒'}
+              </span>
+            </>
+          );
+
+          return (
+            <li key={day} className={`h-row h-row--${state}`}>
+              {isToday && !revealed.includes(day) ? (
+                <button type="button" className="h-button" onClick={onSelectToday}>
+                  {content}
+                </button>
+              ) : (
+                <div className="h-button">{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </main>
+  );
+}

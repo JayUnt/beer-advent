@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { APP_TITLE, EVENT } from './config';
+import { participantForDay } from './data/participants';
+import { Countdown } from './components/Countdown';
+import { DevPanel } from './components/DevPanel';
+import { HistoryList } from './components/HistoryList';
+import { ScratchCard } from './components/ScratchCard';
+import { Snow } from './components/Snow';
+import { TabBar, type Tab } from './components/TabBar';
+import { currentOverride, getEventState, getNow } from './lib/dates';
+import { loadRevealed, saveRevealed } from './lib/storage';
+
+const preview = currentOverride() !== null;
+
+function useNow(intervalMs: number): Date {
+  const [now, setNow] = useState(getNow);
+  useEffect(() => {
+    const id = setInterval(() => setNow(getNow()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+export default function App() {
+  const [revealed, setRevealed] = useState<number[]>(() => loadRevealed(preview));
+  const [tab, setTab] = useState<Tab>('today');
+  const [devOpen, setDevOpen] = useState(false);
+  const taps = useRef({ count: 0, last: 0 });
+
+  // Tick every second while counting down, otherwise just watch for midnight.
+  const [fast, setFast] = useState(true);
+  const now = useNow(fast ? 1000 : 30_000);
+  const state = getEventState(now);
+  useEffect(() => setFast(state.phase === 'before'), [state.phase]);
+
+  const markRevealed = useCallback((day: number) => {
+    setRevealed((prev) => {
+      if (prev.includes(day)) return prev;
+      const next = [...prev, day];
+      saveRevealed(preview, next);
+      return next;
+    });
+  }, []);
+
+  // Tapping any [data-dev-tap] element 5 times quickly opens the preview panel.
+  function handleTap(e: MouseEvent) {
+    if (!(e.target as HTMLElement).closest('[data-dev-tap]')) return;
+    const t = performance.now();
+    taps.current.count = t - taps.current.last < 700 ? taps.current.count + 1 : 1;
+    taps.current.last = t;
+    if (taps.current.count >= 5) {
+      taps.current.count = 0;
+      setDevOpen(true);
+    }
+  }
+
+  const person = participantForDay(state.day);
+  const isFinale = state.phase === 'active' && state.day === EVENT.totalDays;
+
+  let body;
+  if (state.phase === 'before') {
+    body = <Countdown now={now} />;
+  } else if (tab === 'history') {
+    body = (
+      <HistoryList
+        currentDay={state.day}
+        eventOver={state.phase === 'after'}
+        revealed={revealed}
+        onSelectToday={() => setTab('today')}
+      />
+    );
+  } else if (state.phase === 'after') {
+    body = (
+      <main className="screen center-screen">
+        <Snow />
+        <div className="big-emoji">🎄</div>
+        <h2 className="screen-title">That's a wrap!</h2>
+        <p className="subtle">
+          All {EVENT.totalDays} beers have been opened. Merry Christmas! Check the history to see who
+          gave what.
+        </p>
+      </main>
+    );
+  } else {
+    body = (
+      <main className="screen today-screen">
+        <Snow count={22} />
+        <header className="today-header">
+          <h1 className="app-title" data-dev-tap>
+            {APP_TITLE}
+          </h1>
+          <p className="subtle">
+            {isFinale ? 'The grand finale! Open your last beer.' : 'Open your beer, then scratch to see who gave it.'}
+          </p>
+        </header>
+        {person && (
+          <ScratchCard
+            key={state.day}
+            day={state.day}
+            number={person.number}
+            name={person.name}
+            revealed={revealed.includes(state.day)}
+            onReveal={() => markRevealed(state.day)}
+          />
+        )}
+      </main>
+    );
+  }
+
+  return (
+    <div className="app" onClick={handleTap}>
+      {preview && (
+        <button type="button" className="preview-banner" onClick={() => setDevOpen(true)}>
+          Previewing {now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} (tap to
+          change)
+        </button>
+      )}
+      {body}
+      {state.phase !== 'before' && (
+        <TabBar
+          tab={tab}
+          onChange={setTab}
+          todayLabel={state.phase === 'after' ? 'Finale' : `Day ${state.day}`}
+        />
+      )}
+      {devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+    </div>
+  );
+}
