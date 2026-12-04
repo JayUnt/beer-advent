@@ -1,5 +1,5 @@
 import { EVENT } from '../config';
-import { PARTICIPANTS } from '../data/participants';
+import { PARTICIPANTS, beerFor } from '../data/participants';
 import { dateForDay } from '../lib/dates';
 
 interface Props {
@@ -23,6 +23,7 @@ export function HistoryList({ currentDay, eventOver, revealed, onSelectToday }: 
             day: 'numeric',
           });
           const person = PARTICIPANTS.find((p) => p.number === day);
+          const beer = beerFor(person);
           const isToday = !eventOver && day === currentDay;
           const isFuture = day > currentDay;
           const isPast = !isFuture && !isToday;
@@ -39,6 +40,7 @@ export function HistoryList({ currentDay, eventOver, revealed, onSelectToday }: 
                 <span className="h-name">
                   {showName ? person?.name : isToday ? '???' : 'Locked'}
                 </span>
+                {showName && beer && <span className="h-beer">{beer}</span>}
                 <span className="h-date">{date}</span>
               </span>
               <span className="h-end">

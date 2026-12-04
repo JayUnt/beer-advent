@@ -386,6 +386,12 @@ button.h-button {
   font-size: 1.05rem;
 }
 
+.h-beer {
+  color: var(--amber);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
 .h-date {
   color: var(--muted);
   font-size: 0.85rem;
