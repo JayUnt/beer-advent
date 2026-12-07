@@ -33,9 +33,19 @@ export interface PrepConfig {
   pickupDate?: string;
 }
 
+/**
+ * Fallback values, used only if the sheet can't be read. Normally the dates
+ * come from the Google Sheet (see README).
+ */
 export const PREP: PrepConfig = {
   dropoffDeadline: '2026-12-07',
   pickupDate: undefined,
 };
+
+/**
+ * Apps Script web app URL that serves the Google Sheet (see README).
+ * Leave empty to use the data bundled in this file.
+ */
+export const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxQ2OU9FHTfaD17Visnas3BRcYe63jGFm3IgsG6sMFbTjghV1ZhsAAr_I7V5EocuOEH_A/exec';
 
 export const APP_TITLE = 'Beer Advent';

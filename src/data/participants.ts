@@ -39,8 +39,11 @@ export const PARTICIPANTS: Participant[] = [
   { number: 12, name: 'Randy', beer: undefined, droppedOff: false, pickedUp: false },
 ];
 
-export function participantForDay(day: number): Participant | undefined {
-  return PARTICIPANTS.find((p) => p.number === day);
+export function participantForDay(
+  day: number,
+  list: Participant[] = PARTICIPANTS,
+): Participant | undefined {
+  return list.find((p) => p.number === day);
 }
 
 /** The participant's beer, or undefined if it hasn't been entered (or is blank). */

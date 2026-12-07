@@ -23,12 +23,44 @@ The pre-event screen always shows the countdown to Day 1. Below it, it shows one
 2. **Preparing:** once all 12 are dropped off, "All 12 beers are in! Your orders are being prepared."
 3. **Ready to pick up:** once the pick-up date arrives, "X of 12 beers picked up".
 
-Set it up by editing:
+These come from the Google Sheet (see below), so updating the sheet updates the
+site. No redeploy needed. The site re-reads the sheet every 2 minutes.
 
-- `src/config.ts`: `PREP.dropoffDeadline` and `PREP.pickupDate` (`YYYY-MM-DD`).
-  Leave `pickupDate` undefined until you know it.
-- `src/data/participants.ts`: add `droppedOff: true` and `pickedUp: true` to a
-  person's entry as they happen, then push to redeploy.
+## Connect the Google Sheet
+
+The site reads names, numbers, drop-off and pick-up status, beers, and dates from
+your sheet through a small Apps Script. Phone numbers and notes in the sheet are
+never sent to the site.
+
+1. Open the sheet and go to **Extensions → Apps Script**.
+2. Delete the placeholder code and paste in the contents of `apps-script/Code.gs`.
+3. Click **Deploy → New deployment**, choose **Web app**, set **Execute as: Me**
+   and **Who has access: Anyone**, then click **Deploy** and authorize it.
+4. Copy the web app URL into `SHEET_URL` in `src/config.ts`, commit, and push.
+5. Check it: open the URL in a browser. You should see JSON with your participants
+   and dates.
+
+If you change `Code.gs` later, go to **Deploy → Manage deployments**, edit, and
+choose **New version**. The URL stays the same.
+
+The script expects this layout:
+
+- **Row 1 headers:** `Person`, `Participating`, `Number`, `Dropped Off`,
+  `Picked Up`, and optionally `Beer`. Use `Y` to mark a yes. Any participant
+  with `N` in `Participating` is left out.
+- **Dates:** the script reads these four labels anywhere on the sheet, and each
+  date comes from the Reality column (two columns to the right of the label):
+  `Drop Off By`, `Ready To Pick Up`, `First Beer`, and `Last Beer`. Dates look
+  like `12/7`. Day 1 is First Beer, and the event runs through Last Beer.
+- **Pick-up date:** `Ready To Pick Up` switches the screen to "Ready to pick up"
+  on that day. Leave its Reality cell blank until you know it.
+- **Tab:** the script reads the tab named after the year, such as `2026`. For
+  next season, set `YEAR` to `2027` at the top of `Code.gs`, add a tab named
+  `2027`, and deploy a new version.
+
+If the sheet can't be read, the site shows the last copy it saved. If it has
+never been read, it uses the fallback data in `src/config.ts` and
+`src/data/participants.ts`.
 
 ## Run locally
 

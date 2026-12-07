@@ -27,7 +27,15 @@ function Progress({ value, total, label }: { value: number; total: number; label
 
 /** Secondary pre-event info: drop-off progress, preparing message, or pick-up. */
 export function PrepStatusCard({ status }: { status: PrepStatus }) {
-  const { stage, total, droppedOff, pickedUp, dropoffDeadline, deadlinePassed, pickupDate } = status;
+  const {
+    stage,
+    total,
+    droppedOff,
+    pickedUp,
+    dropoffDeadline,
+    deadlinePassed,
+    pickupDate,
+  } = status;
 
   const pickupNote =
     pickupDate && stage !== 'pickup' ? (

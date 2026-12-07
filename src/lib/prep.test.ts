@@ -5,7 +5,13 @@ import { parseLocalDate } from './dates';
 import { getPrepStatus } from './prep';
 
 function people(n: number, patch: (i: number) => Partial<Participant> = () => ({})): Participant[] {
-  return Array.from({ length: n }, (_, i) => ({ number: i + 1, name: `P${i + 1}`, ...patch(i) }));
+  return Array.from({ length: n }, (_, i) => ({
+    number: i + 1,
+    name: `P${i + 1}`,
+    droppedOff: false,
+    pickedUp: false,
+    ...patch(i),
+  }));
 }
 
 const cfg: PrepConfig = { dropoffDeadline: '2026-12-07', pickupDate: '2026-12-11' };

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { APP_TITLE, EVENT } from './config';
+import { APP_TITLE } from './config';
 import { participantForDay } from './data/participants';
 import { Countdown } from './components/Countdown';
 import { DevPanel } from './components/DevPanel';
@@ -8,6 +8,7 @@ import { HistoryList } from './components/HistoryList';
 import { ScratchCard } from './components/ScratchCard';
 import { Snow } from './components/Snow';
 import { TabBar, type Tab } from './components/TabBar';
+import { useSheetData } from './hooks/useSheetData';
 import { currentOverride, getEventState, getNow } from './lib/dates';
 import { loadRevealed, saveRevealed } from './lib/storage';
 
@@ -23,6 +24,9 @@ function useNow(intervalMs: number): Date {
 }
 
 export default function App() {
+  const { data, loading } = useSheetData();
+  const { event, participants, prep } = data;
+
   const [revealed, setRevealed] = useState<number[]>(() => loadRevealed(preview));
   const [tab, setTab] = useState<Tab>('today');
   const [devOpen, setDevOpen] = useState(false);
@@ -31,7 +35,7 @@ export default function App() {
   // Tick every second while counting down, otherwise just watch for midnight.
   const [fast, setFast] = useState(true);
   const now = useNow(fast ? 1000 : 30_000);
-  const state = getEventState(now);
+  const state = getEventState(now, event);
   useEffect(() => setFast(state.phase === 'before'), [state.phase]);
 
   const markRevealed = useCallback((day: number) => {
@@ -55,12 +59,18 @@ export default function App() {
     }
   }
 
-  const person = participantForDay(state.day);
-  const isFinale = state.phase === 'active' && state.day === EVENT.totalDays;
+  const person = participantForDay(state.day, participants);
+  const isFinale = state.phase === 'active' && state.day === event.totalDays;
 
   let body;
-  if (state.phase === 'before') {
-    body = <Countdown now={now} />;
+  if (loading) {
+    body = (
+      <main className="screen center-screen">
+        <p className="subtle">Loading…</p>
+      </main>
+    );
+  } else if (state.phase === 'before') {
+    body = <Countdown now={now} event={event} participants={participants} prep={prep} />;
   } else if (tab === 'history') {
     body = (
       <HistoryList
@@ -68,6 +78,8 @@ export default function App() {
         eventOver={state.phase === 'after'}
         revealed={revealed}
         onSelectToday={() => setTab('today')}
+        event={event}
+        participants={participants}
       />
     );
   } else if (state.phase === 'after') {
@@ -77,7 +89,7 @@ export default function App() {
         <div className="big-emoji">🎄</div>
         <h2 className="screen-title">That's a wrap!</h2>
         <p className="subtle">
-          All {EVENT.totalDays} beers have been opened. Merry Christmas! Check the history to see who
+          All {event.totalDays} beers have been opened. Merry Christmas! Check the history to see who
           gave what.
         </p>
       </main>
@@ -117,7 +129,7 @@ export default function App() {
         </button>
       )}
       {body}
-      {state.phase !== 'before' && (
+      {!loading && state.phase !== 'before' && (
         <TabBar
           tab={tab}
           onChange={setTab}

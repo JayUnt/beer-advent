@@ -1,5 +1,5 @@
-import { EVENT } from '../config';
-import { PARTICIPANTS, beerFor } from '../data/participants';
+import { EVENT, type EventConfig } from '../config';
+import { beerFor, type Participant } from '../data/participants';
 import { dateForDay } from '../lib/dates';
 
 interface Props {
@@ -9,20 +9,29 @@ interface Props {
   eventOver: boolean;
   revealed: number[];
   onSelectToday: () => void;
+  event: EventConfig;
+  participants: Participant[];
 }
 
-export function HistoryList({ currentDay, eventOver, revealed, onSelectToday }: Props) {
+export function HistoryList({
+  currentDay,
+  eventOver,
+  revealed,
+  onSelectToday,
+  event,
+  participants,
+}: Props) {
   return (
     <main className="screen list-screen">
       <h2 className="screen-title">History</h2>
       <ol className="history">
         {Array.from({ length: EVENT.totalDays }, (_, i) => i + 1).map((day) => {
-          const date = dateForDay(day).toLocaleDateString(undefined, {
+          const date = dateForDay(day, event).toLocaleDateString(undefined, {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
           });
-          const person = PARTICIPANTS.find((p) => p.number === day);
+          const person = participants.find((p) => p.number === day);
           const beer = beerFor(person);
           const isToday = !eventOver && day === currentDay;
           const isFuture = day > currentDay;

@@ -33,7 +33,6 @@ export function getPrepStatus(
   const pickedUp = participants.filter((p) => p.pickedUp).length;
   const dropoffDeadline = cfg.dropoffDeadline ? parseLocalDate(cfg.dropoffDeadline) : null;
   const pickupDate = cfg.pickupDate ? parseLocalDate(cfg.pickupDate) : null;
-
   const deadlinePassed = dropoffDeadline
     ? now.getTime() >=
       new Date(
@@ -50,5 +49,13 @@ export function getPrepStatus(
     stage = 'preparing';
   }
 
-  return { stage, total, droppedOff, pickedUp, dropoffDeadline, deadlinePassed, pickupDate };
+  return {
+    stage,
+    total,
+    droppedOff,
+    pickedUp,
+    dropoffDeadline,
+    deadlinePassed,
+    pickupDate,
+  };
 }

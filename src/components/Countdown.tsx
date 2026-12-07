@@ -1,4 +1,5 @@
-import { EVENT } from '../config';
+import { EVENT, type EventConfig, type PrepConfig } from '../config';
+import type { Participant } from '../data/participants';
 import { eventStart, timeUntil } from '../lib/dates';
 import { getPrepStatus } from '../lib/prep';
 import { PrepStatusCard } from './PrepStatusCard';
@@ -37,8 +38,15 @@ function BeerMug() {
   );
 }
 
-export function Countdown({ now }: { now: Date }) {
-  const start = eventStart();
+interface Props {
+  now: Date;
+  event: EventConfig;
+  participants: Participant[];
+  prep: PrepConfig;
+}
+
+export function Countdown({ now, event, participants, prep }: Props) {
+  const start = eventStart(event);
   const t = timeUntil(start, now);
   const startLabel = start.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
 
@@ -61,7 +69,7 @@ export function Countdown({ now }: { now: Date }) {
       </div>
       <p className="subtle">Day 1 unlocks on {startLabel}</p>
 
-      <PrepStatusCard status={getPrepStatus(now)} />
+      <PrepStatusCard status={getPrepStatus(now, participants, prep)} />
 
       <div className="locked-grid" aria-hidden="true">
         {Array.from({ length: EVENT.totalDays }, (_, i) => (
