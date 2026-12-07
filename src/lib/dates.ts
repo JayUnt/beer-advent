@@ -25,6 +25,16 @@ export function dateForDay(day: number, cfg: EventConfig = EVENT): Date {
   return new Date(cfg.year, cfg.startMonth - 1, cfg.startDay + day - 1);
 }
 
+/** Parse a `YYYY-MM-DD` string as local midnight. Returns null if invalid. */
+export function parseLocalDate(value: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!m) return null;
+  const [, y, mo, d] = m;
+  const date = new Date(+y, +mo - 1, +d);
+  const valid = date.getFullYear() === +y && date.getMonth() === +mo - 1 && date.getDate() === +d;
+  return valid ? date : null;
+}
+
 export function getEventState(now: Date, cfg: EventConfig = EVENT): EventState {
   const diff = localDayIndex(now) - localDayIndex(eventStart(cfg));
   if (diff < 0) return { phase: 'before', day: 0 };

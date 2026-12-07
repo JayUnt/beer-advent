@@ -8,27 +8,35 @@
  * To record the beer someone sent in, add a `beer` field to their entry, e.g.
  *   { number: 1, name: 'Todd', beer: 'Sierra Nevada Pale Ale' },
  * Until you do, the History list just omits the beer line for that person.
+ *
+ * To track the pre-event steps, add `droppedOff: true` once someone has dropped
+ * off their beer, and `pickedUp: true` once they've picked it up, e.g.
+ *   { number: 1, name: 'Todd', droppedOff: true, pickedUp: true },
  */
 export interface Participant {
   number: number;
   name: string;
   /** The beer this person sent in. Optional; shown in History once revealed. */
   beer?: string;
+  /** Set to true once this person has dropped off their beer. */
+  droppedOff: boolean;
+  /** Set to true once this person has picked up their beer. */
+  pickedUp: boolean;
 }
 
 export const PARTICIPANTS: Participant[] = [
-  { number: 1, name: 'Todd', beer: undefined },
-  { number: 2, name: 'Matt', beer: undefined },
-  { number: 3, name: 'Pete', beer: undefined },
-  { number: 4, name: 'Mark', beer: undefined },
-  { number: 5, name: 'Pips', beer: undefined },
-  { number: 6, name: 'Ken', beer: undefined },
-  { number: 7, name: 'Ben', beer: undefined },
-  { number: 8, name: 'Jason U', beer: undefined },
-  { number: 9, name: 'Dave', beer: undefined },
-  { number: 10, name: 'Jason G', beer: undefined },
-  { number: 11, name: 'Carolyn', beer: undefined },
-  { number: 12, name: 'Randy', beer: undefined },
+  { number: 1, name: 'Todd', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 2, name: 'Matt', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 3, name: 'Pete', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 4, name: 'Mark', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 5, name: 'Pips', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 6, name: 'Ken', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 7, name: 'Ben', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 8, name: 'Jason U', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 9, name: 'Dave', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 10, name: 'Jason G', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 11, name: 'Carolyn', beer: undefined, droppedOff: false, pickedUp: false },
+  { number: 12, name: 'Randy', beer: undefined, droppedOff: false, pickedUp: false },
 ];
 
 export function participantForDay(day: number): Participant | undefined {

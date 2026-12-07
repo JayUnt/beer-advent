@@ -55,9 +55,18 @@ button {
 }
 
 .splash {
-  justify-content: center;
+  /* Centered when it fits; scrolls (without clipping the top) when it doesn't. */
+  overflow-y: auto;
   text-align: center;
   padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+}
+
+.splash .mug {
+  margin-top: auto;
+}
+
+.splash .locked-grid {
+  margin-bottom: auto;
 }
 
 .center-screen {
@@ -171,6 +180,73 @@ button {
   letter-spacing: 0.1em;
   color: var(--muted);
   margin-top: 2px;
+}
+
+/* Pre-event drop-off / pick-up status */
+.prep {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+
+.prep--preparing,
+.prep--pickup {
+  border-color: var(--amber);
+  background: rgba(245, 184, 61, 0.1);
+}
+
+.prep-title {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.prep-text,
+.prep-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.prep-text strong {
+  color: var(--cream);
+}
+
+.prep-note {
+  font-size: 0.85rem;
+}
+
+.prep-progress {
+  margin-top: 10px;
+}
+
+.prep-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.prep-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--amber);
+  transition: width 0.5s ease;
+}
+
+.prep-count {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.prep-count strong {
+  color: var(--amber);
+  font-size: 1.05rem;
 }
 
 .locked-grid {

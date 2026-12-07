@@ -20,4 +20,22 @@ export const EVENT: EventConfig = {
   totalDays: 12,
 };
 
+/**
+ * Secondary dates shown on the pre-event screen (the countdown to the start
+ * date is always shown). Use `YYYY-MM-DD`.
+ *
+ * - `dropoffDeadline`: last day to drop off beer (the whole day counts).
+ * - `pickupDate`: the day beers are ready to pick up. Leave undefined until you
+ *   know it; the screen switches to "Ready to pick up" when that day arrives.
+ */
+export interface PrepConfig {
+  dropoffDeadline?: string;
+  pickupDate?: string;
+}
+
+export const PREP: PrepConfig = {
+  dropoffDeadline: '2026-12-07',
+  pickupDate: undefined,
+};
+
 export const APP_TITLE = 'Beer Advent';

@@ -15,6 +15,21 @@ By default, Day 1 is Dec 13, 2026 and Day 12 is Dec 24 (Christmas Eve).
    The number is the one written on top of each wrapped beer.
 2. **Dates:** edit `src/config.ts` (`year`, `startMonth`, `startDay`, `totalDays`).
 
+## Before the event: drop-off and pick-up
+
+The pre-event screen always shows the countdown to Day 1. Below it, it shows one of:
+
+1. **Drop-off:** the deadline and "X of 12 beers dropped off".
+2. **Preparing:** once all 12 are dropped off, "All 12 beers are in! Your orders are being prepared."
+3. **Ready to pick up:** once the pick-up date arrives, "X of 12 beers picked up".
+
+Set it up by editing:
+
+- `src/config.ts`: `PREP.dropoffDeadline` and `PREP.pickupDate` (`YYYY-MM-DD`).
+  Leave `pickupDate` undefined until you know it.
+- `src/data/participants.ts`: add `droppedOff: true` and `pickedUp: true` to a
+  person's entry as they happen, then push to redeploy.
+
 ## Run locally
 
 ```bash

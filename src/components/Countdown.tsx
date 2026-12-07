@@ -1,5 +1,7 @@
 import { EVENT } from '../config';
 import { eventStart, timeUntil } from '../lib/dates';
+import { getPrepStatus } from '../lib/prep';
+import { PrepStatusCard } from './PrepStatusCard';
 import { Snow } from './Snow';
 
 function Unit({ value, label }: { value: number; label: string }) {
@@ -57,7 +59,9 @@ export function Countdown({ now }: { now: Date }) {
         <Unit value={t.minutes} label="min" />
         <Unit value={t.seconds} label="sec" />
       </div>
-      <p className="subtle">Day 1 unlocks on {startLabel}. Get your wrapped beers ready!</p>
+      <p className="subtle">Day 1 unlocks on {startLabel}</p>
+
+      <PrepStatusCard status={getPrepStatus(now)} />
 
       <div className="locked-grid" aria-hidden="true">
         {Array.from({ length: EVENT.totalDays }, (_, i) => (
