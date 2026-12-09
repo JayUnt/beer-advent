@@ -40,6 +40,37 @@ function paintCover(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillText('🍺', w / 2, h / 2 - 24);
 }
 
+function paintImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = img.naturalWidth * scale;
+  const sh = img.naturalHeight * scale;
+  ctx.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh);
+
+  // Subtle bottom pill so it's clear the photo is scratchable.
+  const pillW = Math.min(w - 32, 210);
+  const pillH = 34;
+  const px = (w - pillW) / 2;
+  const py = h - pillH - 18;
+  ctx.fillStyle = 'rgba(15, 27, 45, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(px, py, pillW, pillH, 999);
+  ctx.fill();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff8e6';
+  ctx.font = '700 13px system-ui, sans-serif';
+  ctx.fillText('SCRATCH TO REVEAL', w / 2, py + pillH / 2 + 0.5);
+  ctx.restore();
+}
+
 export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const initiallyRevealed = useRef(revealed);
@@ -47,6 +78,7 @@ export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
   const [celebrate, setCelebrate] = useState(false);
 
   const drawing = useRef(false);
+  const scratched = useRef(false);
   const last = useRef<{ x: number; y: number } | null>(null);
   const lastCheck = useRef(0);
   const finished = useRef(revealed);
@@ -62,7 +94,19 @@ export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
     if (!ctx) return;
     ctx.scale(dpr, dpr);
     paintCover(ctx, rect.width, rect.height);
-  }, []);
+
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled || scratched.current || finished.current) return;
+      paintImageCover(ctx, img, rect.width, rect.height);
+    };
+    img.src = `${import.meta.env.BASE_URL}beers/${String(number).padStart(2, '0')}.jpg`;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [number]);
 
   function point(e: ReactPointerEvent<HTMLCanvasElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -125,6 +169,7 @@ export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
     if (finished.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drawing.current = true;
+    scratched.current = true;
     last.current = null;
     scratch(e);
   }
