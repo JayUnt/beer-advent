@@ -28,6 +28,17 @@ describe('getEventState', () => {
   it('is "before" well ahead of the event', () => {
     expect(getEventState(new Date(2026, 10, 1), cfg).phase).toBe('before');
   });
+
+  it('stays "after" on Nov 14 of the following year and switches to "nudge" on Nov 15', () => {
+    expect(getEventState(new Date(2027, 10, 14, 23, 59), cfg)).toEqual({
+      phase: 'after',
+      day: 12,
+    });
+    expect(getEventState(new Date(2027, 10, 15, 0, 0), cfg)).toEqual({
+      phase: 'nudge',
+      day: 12,
+    });
+  });
 });
 
 describe('dateForDay', () => {

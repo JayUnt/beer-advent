@@ -1,6 +1,6 @@
 import { EVENT, type EventConfig } from '../config';
 
-export type Phase = 'before' | 'active' | 'after';
+export type Phase = 'before' | 'active' | 'after' | 'nudge';
 
 export interface EventState {
   phase: Phase;
@@ -36,8 +36,11 @@ export function parseLocalDate(value: string): Date | null {
 }
 
 export function getEventState(now: Date, cfg: EventConfig = EVENT): EventState {
-  const diff = localDayIndex(now) - localDayIndex(eventStart(cfg));
+  const today = localDayIndex(now);
+  const diff = today - localDayIndex(eventStart(cfg));
   if (diff < 0) return { phase: 'before', day: 0 };
+  const nextYearNudge = localDayIndex(new Date(cfg.year + 1, 10, 15));
+  if (today >= nextYearNudge) return { phase: 'nudge', day: cfg.totalDays };
   if (diff >= cfg.totalDays) return { phase: 'after', day: cfg.totalDays };
   return { phase: 'active', day: diff + 1 };
 }

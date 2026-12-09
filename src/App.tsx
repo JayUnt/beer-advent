@@ -75,12 +75,23 @@ export default function App() {
     body = (
       <HistoryList
         currentDay={state.day}
-        eventOver={state.phase === 'after'}
+        eventOver={state.phase === 'after' || state.phase === 'nudge'}
         revealed={revealed}
         onSelectToday={() => setTab('today')}
         event={event}
         participants={participants}
       />
+    );
+  } else if (state.phase === 'nudge') {
+    body = (
+      <main className="screen center-screen">
+        <Snow />
+        <div className="big-emoji">🍺</div>
+        <h2 className="screen-title" data-dev-tap>
+          It's almost that time of year already?!
+        </h2>
+        <p className="subtle">Maybe you should bug Jason to kick it off</p>
+      </main>
     );
   } else if (state.phase === 'after') {
     body = (
@@ -133,7 +144,13 @@ export default function App() {
         <TabBar
           tab={tab}
           onChange={setTab}
-          todayLabel={state.phase === 'after' ? 'Finale' : `Day ${state.day}`}
+          todayLabel={
+            state.phase === 'nudge'
+              ? 'Next Year'
+              : state.phase === 'after'
+                ? 'Finale'
+                : `Day ${state.day}`
+          }
         />
       )}
       {devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
