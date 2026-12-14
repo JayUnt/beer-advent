@@ -46,7 +46,8 @@ choose **New version**. The URL stays the same.
 The script expects this layout:
 
 - **Row 1 headers:** `Person`, `Participating`, `Number`, `Dropped Off`,
-  `Picked Up`, and optionally `Beer`. Use `Y` to mark a yes. Any participant
+  `Picked Up`, and optionally `Brewery` and `Beer` (shown together as
+  "Brewery · Beer"). Use `Y` to mark a yes. Any participant
   with `N` in `Participating` is left out.
 - **Dates:** the script reads these four labels anywhere on the sheet, and each
   date comes from the Reality column (two columns to the right of the label):

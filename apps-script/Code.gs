@@ -43,6 +43,7 @@ function buildPayload() {
     droppedOff: headers.indexOf('dropped off'),
     pickedUp: headers.indexOf('picked up'),
     beer: headers.indexOf('beer'),
+    brewery: headers.indexOf('brewery'),
   };
   if (col.person < 0 || col.number < 0) {
     throw new Error('Row 1 needs "Person" and "Number" headers');
@@ -64,8 +65,11 @@ function buildPayload() {
       droppedOff: col.droppedOff >= 0 && isYes(row[col.droppedOff]),
       pickedUp: col.pickedUp >= 0 && isYes(row[col.pickedUp]),
     };
+    // Brewery and Beer are separate columns; show them together, e.g. "Zero Gravity · Cone Head Haze".
+    const brewery = col.brewery >= 0 ? String(row[col.brewery] || '').trim() : '';
     const beer = col.beer >= 0 ? String(row[col.beer] || '').trim() : '';
-    if (beer) participant.beer = beer;
+    const label = [brewery, beer].filter(Boolean).join(' · ');
+    if (label) participant.beer = label;
     participants.push(participant);
   }
 
