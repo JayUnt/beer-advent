@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { APP_TITLE } from './config';
-import { participantForDay } from './data/participants';
+import { beerFor, participantForDay } from './data/participants';
+import { BeerPhotoModal } from './components/BeerPhotoModal';
 import { Countdown } from './components/Countdown';
 import { DevPanel } from './components/DevPanel';
 import { HistoryList } from './components/HistoryList';
@@ -11,6 +12,7 @@ import { TabBar, type Tab } from './components/TabBar';
 import { useSheetData } from './hooks/useSheetData';
 import { currentOverride, getEventState, getNow } from './lib/dates';
 import { loadRevealed, saveRevealed } from './lib/storage';
+import { hasUnwrappedPhoto } from './lib/unwrapped';
 
 const preview = currentOverride() !== null;
 
@@ -30,6 +32,7 @@ export default function App() {
   const [revealed, setRevealed] = useState<number[]>(() => loadRevealed(preview));
   const [tab, setTab] = useState<Tab>('today');
   const [devOpen, setDevOpen] = useState(false);
+  const [photoDay, setPhotoDay] = useState<number | null>(null);
   const taps = useRef({ count: 0, last: 0 });
 
   // Tick every second while counting down, otherwise just watch for midnight.
@@ -78,6 +81,7 @@ export default function App() {
         eventOver={state.phase === 'after' || state.phase === 'nudge'}
         revealed={revealed}
         onSelectToday={() => setTab('today')}
+        onViewPhoto={setPhotoDay}
         event={event}
         participants={participants}
       />
@@ -125,6 +129,8 @@ export default function App() {
             name={person.name}
             revealed={revealed.includes(state.day)}
             onReveal={() => markRevealed(state.day)}
+            hasPhoto={hasUnwrappedPhoto(state.day)}
+            onViewPhoto={() => setPhotoDay(state.day)}
           />
         )}
       </main>
@@ -154,6 +160,14 @@ export default function App() {
         />
       )}
       {devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+      {photoDay !== null && (
+        <BeerPhotoModal
+          day={photoDay}
+          name={participantForDay(photoDay, participants)?.name}
+          beer={beerFor(participantForDay(photoDay, participants))}
+          onClose={() => setPhotoDay(null)}
+        />
+      )}
     </div>
   );
 }

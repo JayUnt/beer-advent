@@ -1,6 +1,7 @@
 import { EVENT, type EventConfig } from '../config';
 import { beerFor, type Participant } from '../data/participants';
 import { dateForDay } from '../lib/dates';
+import { hasUnwrappedPhoto } from '../lib/unwrapped';
 
 interface Props {
   /** Current day number (1..totalDays). */
@@ -9,6 +10,7 @@ interface Props {
   eventOver: boolean;
   revealed: number[];
   onSelectToday: () => void;
+  onViewPhoto: (day: number) => void;
   event: EventConfig;
   participants: Participant[];
 }
@@ -18,6 +20,7 @@ export function HistoryList({
   eventOver,
   revealed,
   onSelectToday,
+  onViewPhoto,
   event,
   participants,
 }: Props) {
@@ -53,7 +56,21 @@ export function HistoryList({
                 <span className="h-date">{date}</span>
               </span>
               <span className="h-end">
-                {showName ? `Beer #${day}` : isToday ? 'Scratch me' : '🔒'}
+                {showName && hasUnwrappedPhoto(day) ? (
+                  <button
+                    type="button"
+                    className="h-photo-btn"
+                    onClick={() => onViewPhoto(day)}
+                  >
+                    📷 Photo
+                  </button>
+                ) : showName ? (
+                  `Beer #${day}`
+                ) : isToday ? (
+                  'Scratch me'
+                ) : (
+                  '🔒'
+                )}
               </span>
             </>
           );

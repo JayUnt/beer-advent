@@ -14,6 +14,8 @@ interface Props {
   /** Whether this day was already revealed in a previous visit. */
   revealed: boolean;
   onReveal: () => void;
+  hasPhoto?: boolean;
+  onViewPhoto?: () => void;
 }
 
 function paintCover(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -71,7 +73,7 @@ function paintImageCover(
   ctx.restore();
 }
 
-export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
+export function ScratchCard({ day, number, name, revealed, onReveal, hasPhoto, onViewPhoto }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const initiallyRevealed = useRef(revealed);
   const [cleared, setCleared] = useState(revealed);
@@ -210,6 +212,11 @@ export function ScratchCard({ day, number, name, revealed, onReveal }: Props) {
         )}
         {celebrate && <Confetti />}
       </div>
+      {cleared && hasPhoto && onViewPhoto && (
+        <button type="button" className="view-photo-btn" onClick={onViewPhoto}>
+          🍺 View beer photo
+        </button>
+      )}
     </div>
   );
 }
