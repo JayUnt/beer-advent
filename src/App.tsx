@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { APP_TITLE, SHEET_URL } from './config';
 import { beerFor, participantForDay } from './data/participants';
+import { AdminModal } from './components/AdminModal';
 import { BeerPhotoModal } from './components/BeerPhotoModal';
 import { RateBeerModal } from './components/RateBeerModal';
 import { ratingsForDay } from './lib/ratings';
@@ -34,6 +35,7 @@ export default function App() {
   const [revealed, setRevealed] = useState<number[]>(() => loadRevealed(preview));
   const [tab, setTab] = useState<Tab>('today');
   const [devOpen, setDevOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [photoDay, setPhotoDay] = useState<number | null>(null);
   const [rateDay, setRateDay] = useState<number | null>(null);
   const taps = useRef({ count: 0, last: 0 });
@@ -53,7 +55,7 @@ export default function App() {
     });
   }, []);
 
-  // Tapping any [data-dev-tap] element 5 times quickly opens the preview panel.
+  // Tapping any [data-dev-tap] element 5 times quickly opens the admin screen.
   function handleTap(e: MouseEvent) {
     if (!(e.target as HTMLElement).closest('[data-dev-tap]')) return;
     const t = performance.now();
@@ -61,7 +63,7 @@ export default function App() {
     taps.current.last = t;
     if (taps.current.count >= 5) {
       taps.current.count = 0;
-      setDevOpen(true);
+      setAdminOpen(true);
     }
   }
 
@@ -133,7 +135,7 @@ export default function App() {
             name={person.name}
             revealed={revealed.includes(state.day)}
             onReveal={() => markRevealed(state.day)}
-            hasPhoto={hasUnwrappedPhoto(state.day)}
+            hasPhoto={hasUnwrappedPhoto(state.day, person)}
             onViewPhoto={() => setPhotoDay(state.day)}
             onRate={SHEET_URL ? () => setRateDay(state.day) : undefined}
           />
@@ -165,11 +167,22 @@ export default function App() {
         />
       )}
       {devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+      {adminOpen && SHEET_URL && (
+        <AdminModal
+          participants={participants}
+          defaultDay={state.phase === 'active' ? state.day : 1}
+          sheetUrl={SHEET_URL}
+          onSaved={refresh}
+          onOpenDevPanel={() => setDevOpen(true)}
+          onClose={() => setAdminOpen(false)}
+        />
+      )}
       {photoDay !== null && (
         <BeerPhotoModal
           day={photoDay}
           name={participantForDay(photoDay, participants)?.name}
           beer={beerFor(participantForDay(photoDay, participants))}
+          participant={participantForDay(photoDay, participants)}
           onClose={() => setPhotoDay(null)}
         />
       )}

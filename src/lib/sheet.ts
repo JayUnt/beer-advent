@@ -51,12 +51,16 @@ export function parseSheetPayload(raw: unknown): SheetData | null {
     const p = item as Record<string, unknown>;
     if (typeof p.number !== 'number' || !Number.isInteger(p.number) || p.number < 1) return null;
     if (typeof p.name !== 'string' || !p.name.trim()) return null;
+    const optStr = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
     participants.push({
       number: p.number,
       name: p.name.trim(),
       droppedOff: p.droppedOff === true,
       pickedUp: p.pickedUp === true,
-      beer: typeof p.beer === 'string' && p.beer.trim() ? p.beer.trim() : undefined,
+      beer: optStr(p.beer),
+      brewery: optStr(p.brewery),
+      beerName: optStr(p.beerName),
+      photoUrl: optStr(p.photoUrl),
     });
   }
   if (participants.length === 0) return null;

@@ -38,12 +38,24 @@ function doGet() {
   }
 }
 
-// Saves one rating. A person can rate each beer once; a second submission
-// with the same name and day replaces their earlier rating and comment.
+// Saves one rating, or handles an admin update (brewery, beer, unwrapped photo).
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    const input = parseRatingInput(e && e.postData ? e.postData.contents : '');
+    const raw = e && e.postData ? e.postData.contents : '';
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch (err) {
+      throw new Error('Expected JSON');
+    }
+
+    if (body && body.action === 'adminUpdate') {
+      lock.waitLock(15000);
+      return json(handleAdminUpdate(body));
+    }
+
+    const input = parseRatingInput(body);
     lock.waitLock(10000);
     saveRating(input);
     return json({ ok: true });
@@ -73,6 +85,7 @@ function buildPayload() {
     pickedUp: headers.indexOf('picked up'),
     beer: headers.indexOf('beer'),
     brewery: headers.indexOf('brewery'),
+    photo: headers.indexOf('photo'),
   };
   if (col.person < 0 || col.number < 0) {
     throw new Error('Row 1 needs "Person" and "Number" headers');
@@ -99,6 +112,10 @@ function buildPayload() {
     const beer = col.beer >= 0 ? String(row[col.beer] || '').trim() : '';
     const label = [brewery, beer].filter(Boolean).join(' · ');
     if (label) participant.beer = label;
+    if (brewery) participant.brewery = brewery;
+    if (beer) participant.beerName = beer;
+    const photoUrl = col.photo >= 0 ? String(row[col.photo] || '').trim() : '';
+    if (photoUrl) participant.photoUrl = photoUrl;
     participants.push(participant);
   }
 
@@ -138,13 +155,8 @@ function readRatings() {
 }
 
 // Checks a submitted rating and returns the cleaned-up values.
-function parseRatingInput(text) {
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch (err) {
-    throw new Error('Expected JSON');
-  }
+function parseRatingInput(body) {
+  if (!body || typeof body !== 'object') throw new Error('Expected JSON');
   const day = Number(body.day);
   const rating = Number(body.rating);
   const name = String(body.name || '').trim().replace(/\s+/g, ' ');
@@ -198,6 +210,86 @@ function ratingsSheet() {
     sheet.setFrozenRows(1);
   }
   return sheet;
+}
+
+// Updates Brewery, Beer, and/or unwrapped Photo for a day. Requires ADMIN_PIN
+// to be set in Apps Script Project Settings -> Script properties.
+function handleAdminUpdate(body) {
+  const expectedPin = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');
+  if (!expectedPin) {
+    throw new Error('ADMIN_PIN is not set in Apps Script Project Settings.');
+  }
+  if (String(body.pin || '').trim() !== String(expectedPin).trim()) {
+    throw new Error('Incorrect PIN.');
+  }
+
+  const day = Number(body.day);
+  if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error('Invalid day');
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_NAME);
+  if (!sheet) throw new Error('No tab named "' + TAB_NAME + '"');
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0].map((h) => String(h).trim().toLowerCase());
+  const numCol = headers.indexOf('number');
+  if (numCol < 0) throw new Error('Row 1 needs a "Number" header');
+
+  let targetRow = -1;
+  for (let r = 1; r < values.length; r++) {
+    if (Number(values[r][numCol]) === day) {
+      targetRow = r + 1;
+      break;
+    }
+  }
+  if (targetRow < 0) throw new Error('No row found for day ' + day);
+
+  if (typeof body.brewery === 'string') {
+    const col = ensureColumn(sheet, headers, 'Brewery');
+    sheet.getRange(targetRow, col + 1).setValue(body.brewery.trim());
+  }
+  if (typeof body.beer === 'string') {
+    const col = ensureColumn(sheet, headers, 'Beer');
+    sheet.getRange(targetRow, col + 1).setValue(body.beer.trim());
+  }
+
+  let photoUrl = null;
+  if (typeof body.photoBase64 === 'string' && body.photoBase64.trim()) {
+    photoUrl = savePhotoToDrive(day, body.photoBase64.trim());
+    const col = ensureColumn(sheet, headers, 'Photo');
+    sheet.getRange(targetRow, col + 1).setValue(photoUrl);
+  }
+
+  return { ok: true, photoUrl: photoUrl };
+}
+
+function ensureColumn(sheet, headers, title) {
+  const key = title.toLowerCase();
+  const existing = headers.indexOf(key);
+  if (existing >= 0) return existing;
+  const nextCol = headers.length;
+  sheet.getRange(1, nextCol + 1).setValue(title);
+  headers.push(key);
+  return nextCol;
+}
+
+// Saves a base64 JPEG to Google Drive under "Beer Advent <YEAR> Photos" and
+// returns a direct image URL that works in <img> tags.
+function savePhotoToDrive(day, base64) {
+  const folderName = 'Beer Advent ' + YEAR + ' Photos';
+  const folders = DriveApp.getFoldersByName(folderName);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+
+  const fileName = String(day).padStart(2, '0') + '.jpg';
+  const existing = folder.getFilesByName(fileName);
+  while (existing.hasNext()) {
+    existing.next().setTrashed(true);
+  }
+
+  const bytes = Utilities.base64Decode(base64);
+  const blob = Utilities.newBlob(bytes, 'image/jpeg', fileName);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
 }
 
 function isYes(value) {

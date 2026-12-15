@@ -16,8 +16,14 @@
 export interface Participant {
   number: number;
   name: string;
-  /** The beer this person sent in. Optional; shown in History once revealed. */
+  /** The beer this person sent in (e.g. "Zero Gravity · Cone Head Haze"). Optional. */
   beer?: string;
+  /** Separate brewery name from the sheet, used by the admin screen. */
+  brewery?: string;
+  /** Separate beer name from the sheet, used by the admin screen. */
+  beerName?: string;
+  /** Direct URL to the unwrapped beer photo (e.g. uploaded to Drive via Admin). */
+  photoUrl?: string;
   /** Set to true once this person has dropped off their beer. */
   droppedOff: boolean;
   /** Set to true once this person has picked up their beer. */

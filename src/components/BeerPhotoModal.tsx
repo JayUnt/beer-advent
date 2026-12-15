@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
+import type { Participant } from '../data/participants';
 import { unwrappedPhotoUrl } from '../lib/unwrapped';
 
 interface Props {
   day: number;
   name?: string;
   beer?: string;
+  participant?: Participant;
   onClose: () => void;
 }
 
-export function BeerPhotoModal({ day, name, beer, onClose }: Props) {
+export function BeerPhotoModal({ day, name, beer, participant, onClose }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
@@ -44,7 +46,7 @@ export function BeerPhotoModal({ day, name, beer, onClose }: Props) {
           </button>
         </div>
         <img
-          src={unwrappedPhotoUrl(day)}
+          src={unwrappedPhotoUrl(day, participant)}
           alt={`Unwrapped beer #${day}${beer ? ` — ${beer}` : ''}`}
           className="photo-modal-img"
         />

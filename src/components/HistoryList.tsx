@@ -61,7 +61,7 @@ export function HistoryList({
               <span className="h-end">
                 {showName ? (
                   <span className="h-actions">
-                    {hasUnwrappedPhoto(day) && (
+                    {hasUnwrappedPhoto(day, person) && (
                       <button type="button" className="h-photo-btn" onClick={() => onViewPhoto(day)}>
                         📷 Photo
                       </button>
