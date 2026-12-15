@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { APP_TITLE } from './config';
+import { APP_TITLE, SHEET_URL } from './config';
 import { beerFor, participantForDay } from './data/participants';
 import { BeerPhotoModal } from './components/BeerPhotoModal';
+import { RateBeerModal } from './components/RateBeerModal';
+import { ratingsForDay } from './lib/ratings';
 import { Countdown } from './components/Countdown';
 import { DevPanel } from './components/DevPanel';
 import { HistoryList } from './components/HistoryList';
@@ -26,13 +28,14 @@ function useNow(intervalMs: number): Date {
 }
 
 export default function App() {
-  const { data, loading } = useSheetData();
+  const { data, loading, refresh } = useSheetData();
   const { event, participants, prep } = data;
 
   const [revealed, setRevealed] = useState<number[]>(() => loadRevealed(preview));
   const [tab, setTab] = useState<Tab>('today');
   const [devOpen, setDevOpen] = useState(false);
   const [photoDay, setPhotoDay] = useState<number | null>(null);
+  const [rateDay, setRateDay] = useState<number | null>(null);
   const taps = useRef({ count: 0, last: 0 });
 
   // Tick every second while counting down, otherwise just watch for midnight.
@@ -82,6 +85,7 @@ export default function App() {
         revealed={revealed}
         onSelectToday={() => setTab('today')}
         onViewPhoto={setPhotoDay}
+        onRate={setRateDay}
         event={event}
         participants={participants}
       />
@@ -131,6 +135,7 @@ export default function App() {
             onReveal={() => markRevealed(state.day)}
             hasPhoto={hasUnwrappedPhoto(state.day)}
             onViewPhoto={() => setPhotoDay(state.day)}
+            onRate={SHEET_URL ? () => setRateDay(state.day) : undefined}
           />
         )}
       </main>
@@ -166,6 +171,17 @@ export default function App() {
           name={participantForDay(photoDay, participants)?.name}
           beer={beerFor(participantForDay(photoDay, participants))}
           onClose={() => setPhotoDay(null)}
+        />
+      )}
+      {rateDay !== null && SHEET_URL && (
+        <RateBeerModal
+          day={rateDay}
+          giver={participantForDay(rateDay, participants)?.name ?? `Beer ${rateDay}`}
+          beer={beerFor(participantForDay(rateDay, participants))}
+          ratings={ratingsForDay(data.ratings, rateDay)}
+          sheetUrl={SHEET_URL}
+          onSaved={refresh}
+          onClose={() => setRateDay(null)}
         />
       )}
     </div>

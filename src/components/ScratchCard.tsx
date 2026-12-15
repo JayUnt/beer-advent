@@ -16,6 +16,8 @@ interface Props {
   onReveal: () => void;
   hasPhoto?: boolean;
   onViewPhoto?: () => void;
+  /** Opens the rating sheet. Only shown once the beer is revealed. */
+  onRate?: () => void;
 }
 
 function paintCover(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -73,7 +75,16 @@ function paintImageCover(
   ctx.restore();
 }
 
-export function ScratchCard({ day, number, name, revealed, onReveal, hasPhoto, onViewPhoto }: Props) {
+export function ScratchCard({
+  day,
+  number,
+  name,
+  revealed,
+  onReveal,
+  hasPhoto,
+  onViewPhoto,
+  onRate,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const initiallyRevealed = useRef(revealed);
   const [cleared, setCleared] = useState(revealed);
@@ -212,10 +223,19 @@ export function ScratchCard({ day, number, name, revealed, onReveal, hasPhoto, o
         )}
         {celebrate && <Confetti />}
       </div>
-      {cleared && hasPhoto && onViewPhoto && (
-        <button type="button" className="view-photo-btn" onClick={onViewPhoto}>
-          🍺 View beer photo
-        </button>
+      {cleared && (hasPhoto || onRate) && (
+        <div className="reveal-actions">
+          {hasPhoto && onViewPhoto && (
+            <button type="button" className="view-photo-btn" onClick={onViewPhoto}>
+              🍺 View beer photo
+            </button>
+          )}
+          {onRate && (
+            <button type="button" className="view-photo-btn" onClick={onRate}>
+              ★ Rate &amp; comment
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

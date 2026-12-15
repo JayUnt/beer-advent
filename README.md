@@ -63,6 +63,20 @@ If the sheet can't be read, the site shows the last copy it saved. If it has
 never been read, it uses the fallback data in `src/config.ts` and
 `src/data/participants.ts`.
 
+## Ratings and comments
+
+After a beer is revealed, anyone can rate it (¼ to 5 stars) and leave a comment.
+Each person's name is free text and is remembered on their phone. Submitting
+again with the same name and day replaces the earlier rating.
+
+- Ratings are saved to a tab named `Ratings <year>` (for example `Ratings 2026`).
+  The script creates it the first time someone rates. Columns: `Timestamp`,
+  `Day`, `Name`, `Rating`, `Comment`. You can edit or delete rows there directly.
+- The script must be deployed as a new version (see **Connect the Google Sheet**)
+  for ratings to work. Until then, the site shows the sheet's existing data and
+  the rate button reports that the rating couldn't be saved.
+- Limits: name 30 characters, comment 500. These are enforced in the script too.
+
 ## Run locally
 
 ```bash

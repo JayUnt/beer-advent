@@ -22,3 +22,22 @@ export function saveRevealed(preview: boolean, days: number[]): void {
     // Storage may be unavailable (private mode); reveal still works for the session.
   }
 }
+
+const RATER_KEY = 'beer-advent:rater';
+
+/** The name this phone last used to rate, so it's filled in next time. */
+export function loadRaterName(): string {
+  try {
+    return localStorage.getItem(RATER_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveRaterName(name: string): void {
+  try {
+    localStorage.setItem(RATER_KEY, name);
+  } catch {
+    // Storage may be unavailable; the name just won't be remembered.
+  }
+}

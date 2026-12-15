@@ -69,6 +69,27 @@ describe('parseSheetPayload', () => {
     expect(data.event).toEqual(EVENT);
   });
 
+  it('reads ratings and skips malformed rows', () => {
+    const data = parseSheetPayload({
+      ...payload,
+      ratings: [
+        { day: 1, name: ' Todd ', rating: 4.25, comment: ' Nice ' },
+        { day: 1, name: 'Matt', rating: 3.1, comment: '' },
+        { day: 1.5, name: 'Pete', rating: 2, comment: '' },
+        { day: 2, name: '', rating: 5, comment: '' },
+        { day: 2, name: 'Ken', rating: 5 },
+      ],
+    })!;
+    expect(data.ratings).toEqual([
+      { day: 1, name: 'Todd', rating: 4.25, comment: 'Nice' },
+      { day: 2, name: 'Ken', rating: 5, comment: '' },
+    ]);
+  });
+
+  it('treats a payload without ratings as having none', () => {
+    expect(parseSheetPayload(payload)!.ratings).toEqual([]);
+  });
+
   it('rejects payloads that are not usable', () => {
     expect(parseSheetPayload(null)).toBeNull();
     expect(parseSheetPayload({ error: 'Missing headers' })).toBeNull();

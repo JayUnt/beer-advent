@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SHEET_URL } from '../config';
 import { BUNDLED, REFRESH_MS, cachedSheetData, fetchSheetData, type SheetData } from '../lib/sheet';
 
@@ -6,6 +6,8 @@ export interface SheetState {
   data: SheetData;
   /** True only on a cold load with no saved copy, until the first read finishes. */
   loading: boolean;
+  /** Re-reads the sheet now, e.g. right after a rating is saved. */
+  refresh: () => Promise<void>;
 }
 
 /**
@@ -18,6 +20,15 @@ export function useSheetData(): SheetState {
     SHEET_URL ? cachedSheetData() : null,
   );
   const [settled, setSettled] = useState(!SHEET_URL);
+
+  const refresh = useCallback(async () => {
+    if (!SHEET_URL) return;
+    try {
+      setLive(await fetchSheetData(SHEET_URL));
+    } catch {
+      // Keep showing the saved or bundled data.
+    }
+  }, []);
 
   useEffect(() => {
     if (!SHEET_URL) return;
@@ -44,5 +55,5 @@ export function useSheetData(): SheetState {
     };
   }, []);
 
-  return { data: live ?? BUNDLED, loading: !settled && live === null };
+  return { data: live ?? BUNDLED, loading: !settled && live === null, refresh };
 }

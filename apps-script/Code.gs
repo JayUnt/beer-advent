@@ -11,6 +11,15 @@
 // and the year used for dates written without one, e.g. "12/7".
 const YEAR = 2026;
 const TAB_NAME = String(YEAR);
+// Ratings and comments live in their own tab. It's created automatically.
+const RATINGS_TAB = 'Ratings ' + YEAR;
+const RATINGS_HEADERS = ['Timestamp', 'Day', 'Name', 'Rating', 'Comment'];
+
+// Limits for ratings. Ratings are 0.25 to 5 in quarter steps.
+const MIN_RATING = 0.25;
+const MAX_RATING = 5;
+const MAX_NAME_LENGTH = 30;
+const MAX_COMMENT_LENGTH = 500;
 
 // Labels in the dates block, matched anywhere on the sheet (case-insensitive).
 // Every date is read from the Reality column: two columns right of the label.
@@ -26,6 +35,26 @@ function doGet() {
     return json(buildPayload());
   } catch (err) {
     return json({ error: String(err) });
+  }
+}
+
+// Saves one rating. A person can rate each beer once; a second submission
+// with the same name and day replaces their earlier rating and comment.
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const input = parseRatingInput(e && e.postData ? e.postData.contents : '');
+    lock.waitLock(10000);
+    saveRating(input);
+    return json({ ok: true });
+  } catch (err) {
+    return json({ error: String(err.message || err) });
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (ignored) {
+      // Not locked, so nothing to release.
+    }
   }
 }
 
@@ -83,7 +112,92 @@ function buildPayload() {
     }
   }
 
-  return { participants: participants, dates: dates };
+  return { participants: participants, dates: dates, ratings: readRatings() };
+}
+
+// Reads every saved rating. Returns [] if the ratings tab doesn't exist yet.
+function readRatings() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RATINGS_TAB);
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  const ratings = [];
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    const day = Number(row[1]);
+    const name = String(row[2] || '').trim();
+    const rating = Number(row[3]);
+    if (!Number.isInteger(day) || !name || !isValidRating(rating)) continue;
+    ratings.push({
+      day: day,
+      name: name,
+      rating: rating,
+      comment: String(row[4] || '').trim(),
+    });
+  }
+  return ratings;
+}
+
+// Checks a submitted rating and returns the cleaned-up values.
+function parseRatingInput(text) {
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch (err) {
+    throw new Error('Expected JSON');
+  }
+  const day = Number(body.day);
+  const rating = Number(body.rating);
+  const name = String(body.name || '').trim().replace(/\s+/g, ' ');
+  const comment = String(body.comment || '').trim();
+
+  if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error('Invalid day');
+  if (!isValidRating(rating)) throw new Error('Rating must be 0.25 to 5 in quarter steps');
+  if (!name || name.length > MAX_NAME_LENGTH) {
+    throw new Error('Name must be 1 to ' + MAX_NAME_LENGTH + ' characters');
+  }
+  if (comment.length > MAX_COMMENT_LENGTH) {
+    throw new Error('Comment must be ' + MAX_COMMENT_LENGTH + ' characters or fewer');
+  }
+  return { day: day, name: name, rating: rating, comment: comment };
+}
+
+function isValidRating(value) {
+  return (
+    typeof value === 'number' &&
+    value >= MIN_RATING &&
+    value <= MAX_RATING &&
+    Math.round(value * 4) === value * 4
+  );
+}
+
+// Writes the rating, replacing this person's earlier rating for the same day.
+function saveRating(input) {
+  const sheet = ratingsSheet();
+  const values = sheet.getDataRange().getValues();
+  const key = input.name.toLowerCase();
+  const stamp = new Date();
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    if (Number(row[1]) === input.day && String(row[2]).trim().toLowerCase() === key) {
+      sheet.getRange(r + 1, 1, 1, RATINGS_HEADERS.length).setValues([
+        [stamp, input.day, input.name, input.rating, input.comment],
+      ]);
+      return;
+    }
+  }
+  sheet.appendRow([stamp, input.day, input.name, input.rating, input.comment]);
+}
+
+// Returns the ratings tab, creating it with headers the first time.
+function ratingsSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(RATINGS_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(RATINGS_TAB);
+    sheet.getRange(1, 1, 1, RATINGS_HEADERS.length).setValues([RATINGS_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
 }
 
 function isYes(value) {

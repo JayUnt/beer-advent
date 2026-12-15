@@ -11,6 +11,8 @@ interface Props {
   revealed: number[];
   onSelectToday: () => void;
   onViewPhoto: (day: number) => void;
+  /** Opens the rating sheet for a revealed day. */
+  onRate: (day: number) => void;
   event: EventConfig;
   participants: Participant[];
 }
@@ -21,6 +23,7 @@ export function HistoryList({
   revealed,
   onSelectToday,
   onViewPhoto,
+  onRate,
   event,
   participants,
 }: Props) {
@@ -56,16 +59,17 @@ export function HistoryList({
                 <span className="h-date">{date}</span>
               </span>
               <span className="h-end">
-                {showName && hasUnwrappedPhoto(day) ? (
-                  <button
-                    type="button"
-                    className="h-photo-btn"
-                    onClick={() => onViewPhoto(day)}
-                  >
-                    📷 Photo
-                  </button>
-                ) : showName ? (
-                  `Beer #${day}`
+                {showName ? (
+                  <span className="h-actions">
+                    {hasUnwrappedPhoto(day) && (
+                      <button type="button" className="h-photo-btn" onClick={() => onViewPhoto(day)}>
+                        📷 Photo
+                      </button>
+                    )}
+                    <button type="button" className="h-photo-btn" onClick={() => onRate(day)}>
+                      ★ Rate
+                    </button>
+                  </span>
                 ) : isToday ? (
                   'Scratch me'
                 ) : (
