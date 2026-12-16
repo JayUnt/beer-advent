@@ -1,6 +1,9 @@
 import { EVENT, type EventConfig } from '../config';
 import { beerFor, type Participant } from '../data/participants';
 import { dateForDay } from '../lib/dates';
+import { formatRating, ratingBy, ratingsForDay } from '../lib/ratings';
+import type { Rating } from '../lib/sheet';
+import { loadRaterName } from '../lib/storage';
 import { hasUnwrappedPhoto } from '../lib/unwrapped';
 
 interface Props {
@@ -15,6 +18,7 @@ interface Props {
   onRate: (day: number) => void;
   event: EventConfig;
   participants: Participant[];
+  ratings: Rating[];
 }
 
 export function HistoryList({
@@ -26,7 +30,9 @@ export function HistoryList({
   onRate,
   event,
   participants,
+  ratings,
 }: Props) {
+  const raterName = loadRaterName();
   return (
     <main className="screen list-screen">
       <h2 className="screen-title">History</h2>
@@ -39,6 +45,8 @@ export function HistoryList({
           });
           const person = participants.find((p) => p.number === day);
           const beer = beerFor(person);
+          const dayRatings = ratingsForDay(ratings, day);
+          const myRating = ratingBy(dayRatings, day, raterName);
           const isToday = !eventOver && day === currentDay;
           const isFuture = day > currentDay;
           const isPast = !isFuture && !isToday;
@@ -56,6 +64,9 @@ export function HistoryList({
                   {showName ? person?.name : isToday ? '???' : 'Locked'}
                 </span>
                 {showName && beer && <span className="h-beer">{beer}</span>}
+                {showName && myRating && (
+                  <span className="h-your-rating">Your rating: ★ {formatRating(myRating.rating)}</span>
+                )}
                 <span className="h-date">{date}</span>
               </span>
               <span className="h-end">
@@ -67,7 +78,7 @@ export function HistoryList({
                       </button>
                     )}
                     <button type="button" className="h-photo-btn" onClick={() => onRate(day)}>
-                      ★ Rate
+                      ★ Rate{dayRatings.length > 0 ? ` (${dayRatings.length})` : ''}
                     </button>
                   </span>
                 ) : isToday ? (

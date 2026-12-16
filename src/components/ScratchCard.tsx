@@ -18,6 +18,7 @@ interface Props {
   onViewPhoto?: () => void;
   /** Opens the rating sheet. Only shown once the beer is revealed. */
   onRate?: () => void;
+  ratingCount?: number;
 }
 
 function paintCover(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -84,6 +85,7 @@ export function ScratchCard({
   hasPhoto,
   onViewPhoto,
   onRate,
+  ratingCount = 0,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const initiallyRevealed = useRef(revealed);
@@ -232,7 +234,7 @@ export function ScratchCard({
           )}
           {onRate && (
             <button type="button" className="view-photo-btn" onClick={onRate}>
-              ★ Rate &amp; comment
+              ★ Rate &amp; comment{ratingCount > 0 ? ` (${ratingCount})` : ''}
             </button>
           )}
         </div>

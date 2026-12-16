@@ -770,6 +770,12 @@ button.h-button {
   justify-content: flex-end;
 }
 
+.h-your-rating {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--amber);
+}
+
 .rate-modal {
   width: 100%;
   max-width: 380px;

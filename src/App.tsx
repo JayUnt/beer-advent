@@ -90,6 +90,7 @@ export default function App() {
         onRate={setRateDay}
         event={event}
         participants={participants}
+        ratings={data.ratings}
       />
     );
   } else if (state.phase === 'nudge') {
@@ -138,6 +139,7 @@ export default function App() {
             hasPhoto={hasUnwrappedPhoto(state.day, person)}
             onViewPhoto={() => setPhotoDay(state.day)}
             onRate={SHEET_URL ? () => setRateDay(state.day) : undefined}
+            ratingCount={ratingsForDay(data.ratings, state.day).length}
           />
         )}
       </main>
