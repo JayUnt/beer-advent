@@ -294,9 +294,11 @@ function savePhotoToDrive(day, base64) {
 
 // Run this once from the Apps Script editor (choose "authorizeDrive" in the
 // function dropdown, then click Run) and approve the Google Drive permission.
-// Photo uploads need it. It does nothing else.
+// Photo uploads need it. It creates and trashes a test folder, which needs the
+// full Drive permission (not just read access). It does nothing else.
 function authorizeDrive() {
-  DriveApp.getRootFolder();
+  const probe = DriveApp.createFolder('Beer Advent permission check');
+  probe.setTrashed(true);
   Logger.log('Drive access is working.');
 }
 
