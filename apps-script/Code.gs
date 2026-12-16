@@ -292,6 +292,14 @@ function savePhotoToDrive(day, base64) {
   return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
 }
 
+// Run this once from the Apps Script editor (choose "authorizeDrive" in the
+// function dropdown, then click Run) and approve the Google Drive permission.
+// Photo uploads need it. It does nothing else.
+function authorizeDrive() {
+  DriveApp.getRootFolder();
+  Logger.log('Drive access is working.');
+}
+
 function isYes(value) {
   return value === true || String(value).trim().toUpperCase() === 'Y';
 }
